@@ -13,7 +13,7 @@
 //! - **The sign-in** (a refresh token) is kept in the OS secure store, like
 //!   Patchbay's tokens; settings.json only has the account's email.
 //! - **A backup** goes up through a resumable upload session Drive opens in
-//!   `prepare`: its address needs no sign-in, so `api::upload` sends it as it
+//!   `prepare`: its address needs no sign-in, so `Api::upload` sends it as it
 //!   sends any other. `claim` then checks the size and MD5 Drive computed.
 //! - **A restore** comes down through a `gdrive:<file id>` address, which
 //!   `api::download` hands back here, as `file:` goes to local.rs.
@@ -404,7 +404,7 @@ pub(crate) fn file_of(url: &str) -> Option<&str> {
     url.strip_prefix("gdrive:").filter(|id| !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'))
 }
 
-/// Download a backup from Drive, for `api::download`.
+/// Download a backup from Drive, for `Api::download`.
 pub(crate) async fn download(file_id: &str, out: &Path, max: u64, on_got: impl Fn(u64, u64)) -> Result<(), String> {
     let res = send(|c| c.get(format!("{API}/files/{file_id}")).query(&[("alt", "media")])).await.map_err(|e| e.to_string())?;
     super::api::save_body(res, out, max, on_got).await
