@@ -1320,6 +1320,8 @@ async fn store_mount(
     adblock::install(&view, &settings::load(&app));
     #[cfg(target_os = "linux")]
     linux_store_downloads::install(&view)?;
+    // What the shell asked for; on Linux the overlay keeps the view to it.
+    menus::set_store_shown(visible != Some(false));
     if visible == Some(false) {
         let _ = view.hide();
     }

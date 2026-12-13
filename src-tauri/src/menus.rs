@@ -94,6 +94,10 @@ pub fn set_store_shown(shown: bool) {
     STORE_SHOWN.store(shown, Ordering::Relaxed);
 }
 
+pub fn store_shown() -> bool {
+    STORE_SHOWN.load(Ordering::Relaxed)
+}
+
 pub fn set_store_origin(x: f64, y: f64) {
     if let Ok(mut o) = STORE_ORIGIN.lock() {
         *o = (x, y);

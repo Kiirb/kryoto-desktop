@@ -129,11 +129,34 @@ fn adopt(overlay: &gtk::Overlay, widget: &gtk::Widget) {
     if widget.widget_name() != crate::menus::LABEL {
         resize_edges(widget);
     }
+    if widget.widget_name() == crate::STORE {
+        keep_store_hidden(widget);
+    }
     if shown {
         widget.show();
     } else {
         widget.hide();
     }
+}
+
+/// The Store hidden at start could come back on its own (WebKitGTK; a hide
+/// right after the view is made does not always hold, and a `show_all` on the
+/// window shows every child): the client then opened on the Store with the
+/// Library tab lit, and the shell, thinking it hidden, never hid it again.
+/// Shown while the shell wants it hidden, it is hidden again.
+fn keep_store_hidden(widget: &gtk::Widget) {
+    widget.connect_show(|w| {
+        if crate::menus::store_shown() {
+            return;
+        }
+        let w = w.clone();
+        gtk::glib::idle_add_local_once(move || {
+            if !crate::menus::store_shown() && w.is_visible() {
+                w.hide();
+                crate::logging::info("store", "shown while the Library was up; hidden again");
+            }
+        });
+    });
 }
 
 /// How close to the window's edge a press resizes it, in logical pixels
